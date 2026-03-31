@@ -1,20 +1,31 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { initDb } from './src/database/db';
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+  const [dbReady, setDbReady] = useState(false);
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+  useEffect(() => {
+    const setupDb = async () => {
+      try {
+        await initDb();
+        setDbReady(true);
+      } catch (e) {
+        console.error("Critical: Could not load DB", e);
+      }
+    };
+    setupDb();
+  }, []);
+
+  if (!dbReady) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0F172A' }}>
+        <ActivityIndicator size="large" color="#3B82F6" />
+        <Text style={{ color: '#F8FAFC', marginTop: 16 }}>Initializing Database...</Text>
+      </View>
+    );
+  }
+
+  return <AppNavigator />;
+}
